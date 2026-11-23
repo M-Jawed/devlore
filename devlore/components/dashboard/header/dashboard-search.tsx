@@ -7,7 +7,7 @@ import { Search } from "lucide-react";
 
 const DashboardSearch = () => {
   return (
-    <div>
+    <div className="max-sm:hidden">
       <InputGroup>
         <InputGroupInput
           type="search"

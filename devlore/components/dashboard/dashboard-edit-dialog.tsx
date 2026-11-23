@@ -77,7 +77,7 @@ const DashboardEditPostDialog = ({ post }: { post: PopulatedPost }) => {
     <Dialog open={open} onOpenChange={setOpen}>
       <Tooltip>
         <TooltipTrigger asChild>
-          <DialogTrigger>
+          <DialogTrigger asChild>
             <Button
               variant={"outline"}
               size={"icon"}
@@ -194,7 +194,7 @@ const DashboardEditPostDialog = ({ post }: { post: PopulatedPost }) => {
           />
         </form>
         <DialogFooter>
-          <DialogClose>
+          <DialogClose asChild>
             <Button variant={"outline"}>Cancel</Button>
           </DialogClose>
           <Button type="submit" form="quick-edit-post">

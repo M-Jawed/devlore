@@ -15,6 +15,7 @@ import {
   FieldError,
   FieldGroup,
   FieldLabel,
+  FieldDescription,
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { useForm, Controller } from "react-hook-form";
@@ -36,12 +37,20 @@ import {
 } from "@/components/ui/select";
 import { updateUser } from "@/lib/actions/user.action";
 import { toast } from "sonner";
-import { getSession } from "@/lib/auth-client";
+import { getSession, useSession } from "@/lib/auth-client";
 import { Textarea } from "@/components/ui/textarea";
 import { useState } from "react";
 
-const EditUserDialog = ({ user }: { user: User }) => {
+const EditUserDialog = ({
+  user,
+  type = "default",
+}: {
+  user: User;
+  type?: "default" | "dashboard";
+}) => {
   const [open, setOpen] = useState<boolean>(false);
+  const session = useSession();
+  const isAdmin = session.data?.user.role === "admin";
   const form = useForm<z.infer<typeof updateUserSchema>>({
     defaultValues: {
       name: user.name || "",
@@ -49,12 +58,13 @@ const EditUserDialog = ({ user }: { user: User }) => {
       gender: user.gender || "",
       email: user.email || "",
       bio: user.bio || "",
+      role: user.role || "",
     },
     resolver: zodResolver(updateUserSchema),
   });
 
   const onSubmit = async (value: z.infer<typeof updateUserSchema>) => {
-    const res = await updateUser(value);
+    const res = await updateUser(user._id.toString(), value);
 
     if (!res.success) {
       toast.error(res.message);
@@ -69,8 +79,13 @@ const EditUserDialog = ({ user }: { user: User }) => {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button variant={"outline"} size={"sm"}>
-          Edit <SquarePen />
+        <Button
+          variant={"outline"}
+          size={type === "dashboard" ? "icon" : "sm"}
+          aria-label="edit"
+        >
+          {type !== "dashboard" && "Edit"}
+          <SquarePen />
         </Button>
       </DialogTrigger>
       <DialogContent>
@@ -140,32 +155,100 @@ const EditUserDialog = ({ user }: { user: User }) => {
             )}
           />
 
-          <Controller
-            control={form.control}
-            name="gender"
-            render={({ field, fieldState }) => (
-              <Field>
-                <FieldLabel>Gender</FieldLabel>
-                <Select
-                  name={field.name}
-                  value={field.value}
-                  onValueChange={field.onChange}
-                >
-                  <SelectTrigger className="w-full">
-                    <SelectValue placeholder="Select your gender" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectGroup>
-                      <SelectLabel>Gender</SelectLabel>
-                      <SelectItem value="male">Male</SelectItem>
-                      <SelectItem value="female">Female</SelectItem>
-                    </SelectGroup>
-                  </SelectContent>
-                </Select>
-                {fieldState.error && <FieldError errors={[fieldState.error]} />}
-              </Field>
-            )}
-          />
+          {isAdmin ? (
+            <FieldGroup className="grid md:grid-cols-2 gap-3">
+              <Controller
+                control={form.control}
+                name="gender"
+                render={({ field, fieldState }) => (
+                  <Field>
+                    <FieldLabel>Gender</FieldLabel>
+                    <FieldDescription className="text-xs line-clamp-2 mb-4">
+                      Update the gender for the user
+                    </FieldDescription>
+                    <Select value={field.value} onValueChange={field.onChange}>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select a gender" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectGroup>
+                          <SelectLabel>Role</SelectLabel>
+                          <SelectItem value="male">male</SelectItem>
+                          <SelectItem value="female">female</SelectItem>
+                        </SelectGroup>
+                      </SelectContent>
+                    </Select>
+                    {fieldState.error && (
+                      <FieldError errors={[fieldState.error]} />
+                    )}
+                  </Field>
+                )}
+              />
+              <Controller
+                control={form.control}
+                name="role"
+                render={({ field, fieldState }) => (
+                  <Field
+                    aria-disabled={
+                      user._id.toString() === session.data?.user?.id
+                    }
+                  >
+                    <FieldLabel>Role</FieldLabel>
+                    <FieldDescription className="text-destructive text-xs line-clamp-2">
+                      Please be cautious when updating roles
+                    </FieldDescription>
+                    <Select
+                      disabled={user._id.toString() === session.data?.user?.id}
+                      value={field.value}
+                      onValueChange={field.onChange}
+                    >
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select a role" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectGroup>
+                          <SelectLabel>Role</SelectLabel>
+                          <SelectItem value="user">user</SelectItem>
+                          <SelectItem value="admin">admin</SelectItem>
+                        </SelectGroup>
+                      </SelectContent>
+                    </Select>
+                    {fieldState.error && (
+                      <FieldError errors={[fieldState.error]} />
+                    )}
+                  </Field>
+                )}
+              />
+            </FieldGroup>
+          ) : (
+            <Controller
+              control={form.control}
+              name="gender"
+              render={({ field, fieldState }) => (
+                <Field>
+                  <FieldLabel>Gender</FieldLabel>
+                  <FieldDescription className="text-xs">
+                    Update the gender of the user
+                  </FieldDescription>
+                  <Select value={field.value} onValueChange={field.onChange}>
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select a role" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectGroup>
+                        <SelectLabel>Role</SelectLabel>
+                        <SelectItem value="male">male</SelectItem>
+                        <SelectItem value="female">female</SelectItem>
+                      </SelectGroup>
+                    </SelectContent>
+                  </Select>
+                  {fieldState.error && (
+                    <FieldError errors={[fieldState.error]} />
+                  )}
+                </Field>
+              )}
+            />
+          )}
 
           <Controller
             control={form.control}

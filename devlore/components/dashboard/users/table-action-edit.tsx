@@ -6,18 +6,46 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import { useForm, Controller } from "react-hook-form";
+import {
+  Field,
+  FieldContent,
+  FieldError,
+  FieldLabel,
+  FieldGroup,
+} from "@/components/ui/field";
 import { SquarePen, Trash, SquareArrowUpRight } from "lucide-react";
 
 const TableEditAction = () => {
   return (
-    <Tooltip>
-      <TooltipTrigger>
-        <Button variant={"outline"} size={"icon"}>
-          <SquarePen />
-        </Button>
-      </TooltipTrigger>
-      <TooltipContent>edit</TooltipContent>
-    </Tooltip>
+    <Dialog>
+      <Tooltip>
+        <DialogTrigger asChild>
+          <TooltipTrigger asChild>
+            <Button variant={"outline"} size={"icon"}>
+              <SquarePen />
+            </Button>
+          </TooltipTrigger>
+        </DialogTrigger>
+        <TooltipContent>Edit user</TooltipContent>
+      </Tooltip>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>Edit User</DialogTitle>
+          <DialogDescription>Edit user details</DialogDescription>
+        </DialogHeader>
+      </DialogContent>
+    </Dialog>
   );
 };
 

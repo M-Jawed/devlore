@@ -17,20 +17,46 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { Trash } from "lucide-react";
+import { deleteUserById } from "@/lib/actions/user.action";
+import { toast } from "sonner";
+import { useTransition } from "react";
+import { Spinner } from "@/components/ui/spinner";
+import { useSession } from "@/lib/auth-client";
 
-const TableDeleteAction = () => {
+const TableDeleteAction = ({ userId }: { userId: string }) => {
+  const [isPending, startTransition] = useTransition();
+  const session = useSession();
+
+  const handleDelete = () => {
+    startTransition(async () => {
+      const res = await deleteUserById(userId);
+
+      if (!res.success) {
+        toast.error(res.message);
+        return;
+      }
+
+      toast.success(res.message);
+    });
+  };
+
   return (
     <AlertDialog>
-      <AlertDialogTrigger>
-        <Tooltip>
-          <TooltipTrigger>
-            <Button variant={"destructive"} size={"icon"}>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <AlertDialogTrigger asChild>
+            <Button
+              disabled={userId === session.data?.user?.id}
+              aria-disabled={userId === session.data?.user?.id}
+              variant={"destructive"}
+              size={"icon"}
+            >
               <Trash />
             </Button>
-          </TooltipTrigger>
-          <TooltipContent>delete</TooltipContent>
-        </Tooltip>
-      </AlertDialogTrigger>
+          </AlertDialogTrigger>
+        </TooltipTrigger>
+        <TooltipContent>delete</TooltipContent>
+      </Tooltip>
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
@@ -39,8 +65,17 @@ const TableDeleteAction = () => {
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel>Cancel</AlertDialogCancel>
-          <Button variant={"destructive"}>Delete</Button>
+          <AlertDialogCancel disabled={isPending} aria-disabled={isPending}>
+            Cancel
+          </AlertDialogCancel>
+          <Button
+            variant={"destructive"}
+            onClick={handleDelete}
+            disabled={isPending}
+            aria-disabled={isPending}
+          >
+            {isPending ? <Spinner /> : "Delete"}
+          </Button>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>

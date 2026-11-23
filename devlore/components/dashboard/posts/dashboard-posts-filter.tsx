@@ -95,7 +95,7 @@ const DashboardPostFilters = () => {
         </InputGroup>
 
         <DropdownMenu open={open} onOpenChange={setOpen}>
-          <DropdownMenuTrigger>
+          <DropdownMenuTrigger asChild>
             <Button variant={"outline"}>
               <FaFilter /> Filter
             </Button>

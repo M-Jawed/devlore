@@ -29,14 +29,14 @@ const DashboardDeletePostBtn = ({ postId }: { postId: string }) => {
     <Dialog>
       <Tooltip>
         <TooltipTrigger asChild>
-          <DialogTrigger>
+          <DialogTrigger asChild>
             <Button
               variant={"destructive"}
               size={"icon"}
               aria-label="delete post"
             >
               <MdDelete />
-            </Button>{" "}
+            </Button>
           </DialogTrigger>
         </TooltipTrigger>
         <TooltipContent>
@@ -52,7 +52,7 @@ const DashboardDeletePostBtn = ({ postId }: { postId: string }) => {
           </DialogDescription>
         </DialogHeader>
         <DialogFooter>
-          <DialogClose>
+          <DialogClose asChild>
             <Button variant={"outline"}>Cancel</Button>
           </DialogClose>
           <Button variant={"destructive"} onClick={handleDelete}>

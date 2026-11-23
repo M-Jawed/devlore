@@ -49,13 +49,17 @@ export const updateUserProfileImage = async (imageUrl: string) => {
   }
 };
 
-export const updateUser = async (userData: {
-  name: string;
-  username: string;
-  email: string;
-  gender: string;
-  bio?: string;
-}) => {
+export const updateUser = async (
+  targetUserId: string,
+  userData: {
+    name: string;
+    username: string;
+    email: string;
+    gender: string;
+    bio?: string;
+    role?: string;
+  },
+) => {
   try {
     await connectDB();
 
@@ -63,16 +67,24 @@ export const updateUser = async (userData: {
       headers: await headers(),
     });
 
+    if (!session) return { success: false, message: "Unauthorized" };
+
     const userId = session?.user.id as string;
 
-    const user = await User.findById(userId);
+    const isSelf = userId.toString() === targetUserId;
+    const isAdmin = session.user?.role === "admin";
 
-    if (!user)
-      return { success: false, message: "User with that id not found" };
+    if (!isSelf && !isAdmin) return { success: false, message: "Forbidden" };
 
-    await User.findByIdAndUpdate(userId, userData);
+    const updatePayload = { ...userData };
+    if (!isAdmin) {
+      delete updatePayload.role;
+    }
+
+    await User.findByIdAndUpdate(targetUserId, updatePayload);
 
     revalidatePath("/profile");
+    revalidatePath("/dashboard/users");
 
     return { success: true, message: "User updated successfully" };
   } catch (error) {
@@ -398,4 +410,29 @@ export const getAllUsers = async () => {
     usersPerMonth,
     users,
   };
+};
+
+export const deleteUserById = async (id: string) => {
+  try {
+    await connectDB();
+
+    const session = await auth.api.getSession({
+      headers: await headers(),
+    });
+
+    if (!session) return { success: false, message: "Unauthorized" };
+
+    if (session.user.role !== "admin")
+      return { success: false, message: "Unauthorized" };
+
+    const isSelf = session.user?.id.toString() === id.toString();
+
+    if (isSelf) return { success: false, message: "Forbidden" };
+    await User.findByIdAndDelete(id);
+
+    revalidatePath("/dashboard/users");
+    return { success: true, message: "Deleted successfully" };
+  } catch (error) {
+    return { success: false, message: formatError(error) };
+  }
 };
