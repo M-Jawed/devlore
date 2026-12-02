@@ -64,20 +64,31 @@ const EditUserDialog = ({
   });
 
   const onSubmit = async (value: z.infer<typeof updateUserSchema>) => {
-    const res = await updateUser(user._id.toString(), value);
+    try {
+      const res = await updateUser(user._id.toString(), value);
 
-    if (!res.success) {
-      toast.error(res.message);
-      form.reset();
-      return;
+      if (!res.success) {
+        toast.error(res.message);
+        return;
+      }
+
+      await getSession();
+      setOpen(false);
+      toast.success(res.message);
+    } catch {
+      toast.error("Failed to update user details. Please try again.");
     }
-
-    await getSession();
-    setOpen(false);
-    toast.success(res.message);
   };
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog
+      open={open}
+      onOpenChange={(nextOpen) => {
+        setOpen(nextOpen);
+        if (!nextOpen) {
+          form.reset();
+        }
+      }}
+    >
       <DialogTrigger asChild>
         <Button
           variant={"outline"}
@@ -89,13 +100,7 @@ const EditUserDialog = ({
         </Button>
       </DialogTrigger>
       <DialogContent>
-        <form
-          className="space-y-4"
-          method="POST"
-          onSubmit={form.handleSubmit(onSubmit, (errors) =>
-            console.log(errors),
-          )}
-        >
+        <form className="space-y-4" onSubmit={form.handleSubmit(onSubmit)}>
           <DialogHeader>
             <DialogTitle>Edit User</DialogTitle>
             <DialogDescription>Edit your details</DialogDescription>
@@ -124,10 +129,10 @@ const EditUserDialog = ({
               name="username"
               render={({ field, fieldState }) => (
                 <Field>
-                  <FieldLabel>Username</FieldLabel>
+                  <FieldLabel htmlFor="username">Username</FieldLabel>
                   <Input
                     placeholder="Enter your username"
-                    id={field.name}
+                    id="username"
                     {...field}
                   />
                   {fieldState.error && (
@@ -143,7 +148,7 @@ const EditUserDialog = ({
             name="email"
             render={({ field, fieldState }) => (
               <Field>
-                <FieldLabel>Email</FieldLabel>
+                <FieldLabel htmlFor={field.name}>Email</FieldLabel>
                 <Input
                   placeholder="Enter your email"
                   id={field.name}
@@ -155,35 +160,37 @@ const EditUserDialog = ({
             )}
           />
 
-          {isAdmin ? (
-            <FieldGroup className="grid md:grid-cols-2 gap-3">
-              <Controller
-                control={form.control}
-                name="gender"
-                render={({ field, fieldState }) => (
-                  <Field>
-                    <FieldLabel>Gender</FieldLabel>
-                    <FieldDescription className="text-xs line-clamp-2 mb-4">
-                      Update the gender for the user
-                    </FieldDescription>
-                    <Select value={field.value} onValueChange={field.onChange}>
-                      <SelectTrigger>
-                        <SelectValue placeholder="Select a gender" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectGroup>
-                          <SelectLabel>Role</SelectLabel>
-                          <SelectItem value="male">male</SelectItem>
-                          <SelectItem value="female">female</SelectItem>
-                        </SelectGroup>
-                      </SelectContent>
-                    </Select>
-                    {fieldState.error && (
-                      <FieldError errors={[fieldState.error]} />
-                    )}
-                  </Field>
-                )}
-              />
+          <FieldGroup
+            className={isAdmin ? "grid md:grid-cols-2 gap-3" : undefined}
+          >
+            <Controller
+              control={form.control}
+              name="gender"
+              render={({ field, fieldState }) => (
+                <Field>
+                  <FieldLabel htmlFor={field.name}>Gender</FieldLabel>
+                  <FieldDescription className="text-xs line-clamp-2 mb-4">
+                    Update the gender for the user
+                  </FieldDescription>
+                  <Select value={field.value} onValueChange={field.onChange}>
+                    <SelectTrigger id={field.name}>
+                      <SelectValue placeholder="Select a gender" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectGroup>
+                        <SelectLabel>Gender</SelectLabel>
+                        <SelectItem value="male">male</SelectItem>
+                        <SelectItem value="female">female</SelectItem>
+                      </SelectGroup>
+                    </SelectContent>
+                  </Select>
+                  {fieldState.error && (
+                    <FieldError errors={[fieldState.error]} />
+                  )}
+                </Field>
+              )}
+            />
+            {isAdmin && (
               <Controller
                 control={form.control}
                 name="role"
@@ -193,7 +200,7 @@ const EditUserDialog = ({
                       user._id.toString() === session.data?.user?.id
                     }
                   >
-                    <FieldLabel>Role</FieldLabel>
+                    <FieldLabel htmlFor={field.name}>Role</FieldLabel>
                     <FieldDescription className="text-destructive text-xs line-clamp-2">
                       Please be cautious when updating roles
                     </FieldDescription>
@@ -202,7 +209,7 @@ const EditUserDialog = ({
                       value={field.value}
                       onValueChange={field.onChange}
                     >
-                      <SelectTrigger>
+                      <SelectTrigger id={field.name}>
                         <SelectValue placeholder="Select a role" />
                       </SelectTrigger>
                       <SelectContent>
@@ -219,36 +226,8 @@ const EditUserDialog = ({
                   </Field>
                 )}
               />
-            </FieldGroup>
-          ) : (
-            <Controller
-              control={form.control}
-              name="gender"
-              render={({ field, fieldState }) => (
-                <Field>
-                  <FieldLabel>Gender</FieldLabel>
-                  <FieldDescription className="text-xs">
-                    Update the gender of the user
-                  </FieldDescription>
-                  <Select value={field.value} onValueChange={field.onChange}>
-                    <SelectTrigger>
-                      <SelectValue placeholder="Select a role" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectGroup>
-                        <SelectLabel>Role</SelectLabel>
-                        <SelectItem value="male">male</SelectItem>
-                        <SelectItem value="female">female</SelectItem>
-                      </SelectGroup>
-                    </SelectContent>
-                  </Select>
-                  {fieldState.error && (
-                    <FieldError errors={[fieldState.error]} />
-                  )}
-                </Field>
-              )}
-            />
-          )}
+            )}
+          </FieldGroup>
 
           <Controller
             control={form.control}

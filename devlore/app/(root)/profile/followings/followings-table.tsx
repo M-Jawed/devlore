@@ -48,7 +48,7 @@ const FollowingsTable = ({
 
   return (
     <Table suppressHydrationWarning>
-      <TableCaption>People you follow</TableCaption>
+      <TableHeader>People you follow</TableHeader>
       <TableHeader>
         <TableRow>
           <TableHead>User</TableHead>

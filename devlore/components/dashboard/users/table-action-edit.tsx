@@ -24,6 +24,8 @@ import {
   FieldLabel,
   FieldGroup,
 } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import { SquarePen, Trash, SquareArrowUpRight } from "lucide-react";
 
 const TableEditAction = () => {
